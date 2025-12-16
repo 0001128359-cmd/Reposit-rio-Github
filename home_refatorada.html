@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minhas Tarefas Digital</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+:root {
+    --primary-blue: #0d47a1;
+    --secondary-blue: #1565c0;
+    --light-blue: #e3f2fd;
+    --bg-color: #f5f7fa;
+}
+
+body {
+    background-color: var(--bg-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.d-none-custom { display: none !important; }
+
+.auth-container {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+}
+
+.auth-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.auth-logo {
+    font-size: 3rem;
+    text-align: center;
+    color: var(--primary-blue);
+}
+
+.main-layout { display: flex; height: 100vh; }
+
+.sidebar {
+    width: 250px;
+    background: white;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.content-area {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+    position: relative;
+}
+
+.task-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 5px solid var(--secondary-blue);
+    cursor: pointer;
+}
+
+.task-card.concluida {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.fab-btn {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--primary-blue);
+    color: white;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section id="login-screen" class="auth-container">
+<div class="auth-card">
+<div class="auth-logo"><i class="bi bi-check-circle-fill"></i></div>
+<h4 class="text-center">Minhas Tarefas Digital</h4>
+
+<div class="mb-3">
+<label>Usuário</label>
+<input type="text" id="loginUser" class="form-control" placeholder="Digite seu usuário">
+</div>
+
+<div class="mb-3">
+<label>Senha</label>
+<input type="password" id="loginPass" class="form-control" placeholder="Digite sua senha">
+</div>
+
+<button class="btn btn-primary w-100" onclick="fazerLogin()">Entrar</button>
+
+<div class="text-center mt-3">
+<a href="#" onclick="irParaCadastro()">Cadastrar</a>
+</div>
+</div>
+</section>
+
+<!-- CADASTRO -->
+<section id="register-screen" class="auth-container d-none-custom">
+<div class="auth-card">
+<h4 class="text-center">Criar Conta</h4>
+
+<input class="form-control mb-2" placeholder="Nome">
+<input class="form-control mb-2" placeholder="Email">
+<input class="form-control mb-2" placeholder="Usuário">
+<input class="form-control mb-2" placeholder="Senha">
+
+<button class="btn btn-primary w-100" onclick="fazerCadastro()">Cadastrar</button>
+<a href="#" onclick="irParaLogin()">Voltar</a>
+</div>
+</section>
+
+<!-- HOME -->
+<section id="home-screen" class="main-layout d-none-custom">
+<div class="sidebar">
+<strong>Minhas Tarefas</strong>
+<a href="#" onclick="fazerLogout()">Sair</a>
+</div>
+
+<div class="content-area">
+<h3>Lista de Atividades</h3>
+<div id="lista-tarefas"></div>
+
+<button class="fab-btn" data-bs-toggle="modal" data-bs-target="#modalTarefa">
+<i class="bi bi-plus-lg"></i>
+</button>
+</div>
+</section>
+
+<!-- MODAL -->
+<div class="modal fade" id="modalTarefa">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h5>Nova / Editar Tarefa</h5>
+<button class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+<input id="tituloTarefa" class="form-control mb-2" placeholder="Título">
+<textarea id="descTarefa" class="form-control" placeholder="Descrição"></textarea>
+</div>
+
+<div class="modal-footer">
+<button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+<button class="btn btn-primary" onclick="salvarTarefa()">Salvar</button>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const login = document.getElementById("login-screen");
+const cadastro = document.getElementById("register-screen");
+const home = document.getElementById("home-screen");
+
+let tarefaEditando = null;
+
+function mostrar(tela) {
+    login.classList.add("d-none-custom");
+    cadastro.classList.add("d-none-custom");
+    home.classList.add("d-none-custom");
+    tela.classList.remove("d-none-custom");
+}
+
+function fazerLogin() {
+    const u = loginUser.value;
+    const s = loginPass.value;
+
+    if (u === "admin" && s === "123") {
+        mostrar(home);
+    } else {
+        alert("Usuário ou senha inválidos");
+    }
+}
+
+function irParaCadastro() { mostrar(cadastro); }
+function irParaLogin() { mostrar(login); }
+function fazerCadastro() { alert("Cadastro realizado"); mostrar(login); }
+function fazerLogout() { mostrar(login); }
+
+function salvarTarefa() {
+    const t = tituloTarefa.value;
+    const d = descTarefa.value;
+
+    if (!t) { alert("Informe o título"); return; }
+
+    if (tarefaEditando) {
+        tarefaEditando.querySelector("strong").innerText = t;
+        tarefaEditando.querySelector("p").innerText = d;
+    } else {
+        const div = document.createElement("div");
+        div.className = "task-card";
+        div.innerHTML = `<strong>${t}</strong><p>${d}</p>`;
+        div.onclick = () => editar(div);
+        div.ondblclick = () => div.classList.toggle("concluida");
+        lista-tarefas.appendChild(div);
+    }
+
+    tarefaEditando = null;
+    tituloTarefa.value = "";
+    descTarefa.value = "";
+    bootstrap.Modal.getInstance(modalTarefa).hide();
+}
+
+function editar(div) {
+    tarefaEditando = div;
+    tituloTarefa.value = div.querySelector("strong").innerText;
+    descTarefa.value = div.querySelector("p").innerText;
+    new bootstrap.Modal(modalTarefa).show();
+}
+</script>
+
+</body>
+</html>
+
